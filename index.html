@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Darlene @ Dieciocho | 18th Birthday</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=Great+Vibes&family=Cormorant+Garamond:wght@400;600;700&family=Montserrat:wght@300;400;600&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --primary-pink: #e91e63;
+            --soft-pink: #fce4ec;
+            --pure-white: #ffffff;
+            --text-gray: #4a4a4a;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Montserrat', sans-serif;
+            background: radial-gradient(circle at center, var(--pure-white) 0%, #ffe4ee 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: var(--text-gray);
+            overflow-x: hidden;
+        }
+
+        canvas {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .page-wrapper {
+            width: 100%;
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 2;
+        }
+
+        .card {
+            position: relative;
+            max-width: 1000px;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.98);
+            display: flex;
+            flex-direction: row;
+            border: 1px solid var(--primary-pink);
+            box-shadow: 0 15px 45px rgba(233, 30, 99, 0.15);
+            overflow: hidden;
+            height: 700px;
+        }
+
+        .slideshow-side {
+            flex: 1;
+            position: relative;
+            overflow: hidden;
+            background: #eee;
+            border-right: 1px solid var(--soft-pink);
+        }
+
+        .slide {
+            position: absolute;
+            inset: 0;
+            background-size: cover;
+            background-position: center;
+            opacity: 0;
+            transition: opacity 1.5s ease-in-out;
+            z-index: 1;
+        }
+
+        .slide.active { opacity: 1; z-index: 2; }
+
+        .slideshow-side::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(to right, transparent 75%, rgba(255, 255, 255, 1));
+            z-index: 5;
+        }
+
+        .info-side {
+            flex: 1.2;
+            padding: 40px;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            z-index: 6;
+            overflow-y: auto;
+        }
+
+        .info-side::-webkit-scrollbar { width: 4px; }
+        .info-side::-webkit-scrollbar-thumb { background: var(--primary-pink); }
+
+        .pre-title {
+            font-size: 10px;
+            letter-spacing: 5px;
+            color: var(--primary-pink);
+            font-family: 'Cinzel Decorative';
+            font-weight: 700;
+        }
+
+        .name {
+            font-family: 'Great Vibes', cursive;
+            font-size: clamp(45px, 8vw, 75px);
+            color: var(--primary-pink);
+            margin: 5px 0;
+        }
+
+        .tagline {
+            font-family: 'Cormorant Garamond', serif;
+            font-style: italic;
+            font-size: 16px;
+            opacity: 0.8;
+            margin-bottom: 10px;
+            font-weight: 400;
+            color: #555;
+            letter-spacing: 1px;
+        }
+
+        #timer {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin: 15px 0;
+        }
+        .t-box { text-align: center; }
+        .t-num { 
+            display: block; 
+            font-size: 22px; 
+            font-weight: 600; 
+            color: var(--primary-pink);
+            font-family: 'Cormorant Garamond', serif;
+        }
+        .t-lab { font-size: 8px; text-transform: uppercase; letter-spacing: 1px; opacity: 0.7; }
+
+        .event-details {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 15px;
+            font-weight: 600;
+            border-top: 1px solid var(--soft-pink);
+            border-bottom: 1px solid var(--soft-pink);
+            padding: 15px 0;
+            margin: 10px 0;
+            letter-spacing: 1px;
+        }
+
+        .rsvp-btn {
+            display: inline-block;
+            background: var(--primary-pink);
+            color: white;
+            text-decoration: none;
+            padding: 12px 30px;
+            border-radius: 50px;
+            font-size: 11px;
+            font-weight: 600;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            margin: 15px auto;
+            transition: 0.3s;
+            box-shadow: 0 4px 15px rgba(233, 30, 99, 0.3);
+        }
+        .rsvp-btn:hover { background: #c2185b; transform: translateY(-2px); }
+
+        .program-section { text-align: left; }
+        .program-category {
+            font-family: 'Cormorant Garamond', serif;
+            color: var(--text-gray);
+            font-size: 16px;
+            font-weight: 700;
+            margin: 25px 0 10px 0;
+            border-left: 3px solid var(--primary-pink);
+            padding-left: 10px;
+            text-transform: uppercase;
+        }
+        .names-list { font-size: 12px; line-height: 1.8; column-count: 2; column-gap: 20px; color: #666; }
+
+        .signature { margin-top: 50px; font-size: 9px; color: #bbb; letter-spacing: 2px; text-transform: uppercase; }
+
+        @media (max-width: 768px) {
+            .card { flex-direction: column; height: auto; max-height: 95vh; }
+            .slideshow-side { min-height: 300px; border-right: none; border-bottom: 1px solid var(--primary-pink); }
+            .slideshow-side::after { background: linear-gradient(to bottom, transparent 75%, rgba(255, 255, 255, 1)); }
+            .names-list { column-count: 1; }
+        }
+
+        #overlay {
+            position: fixed; inset: 0; background: #fff;
+            z-index: 1000; display: flex; justify-content: center; align-items: center;
+            transition: 1s ease;
+        }
+        .enter-btn {
+            background: none; border: 1px solid var(--primary-pink);
+            color: var(--primary-pink); padding: 15px 40px; cursor: pointer;
+            font-family: 'Cinzel Decorative'; font-weight: 700; letter-spacing: 2px;
+        }
+    </style>
+</head>
+<body>
+
+    <audio id="bgMusic" loop><source src="music.mp3" type="audio/mpeg"></audio>
+
+    <div id="overlay">
+        <button class="enter-btn" onclick="reveal()">Accept Invitation</button>
+    </div>
+
+    <canvas id="sparkleCanvas"></canvas>
+
+    <div class="page-wrapper">
+        <div class="card">
+            <div class="slideshow-side" id="slideshow">
+                <div class="slide active" style="background-image: url('image1.jpg');"></div>
+                <div class="slide" style="background-image: url('image2.jpg');"></div>
+                <div class="slide" style="background-image: url('image3.jpg');"></div>
+                <div class="slide" style="background-image: url('image1.jpg');"></div> 
+            </div>
+            
+            <div class="info-side">
+                <div class="pre-title">DARLENE @ DIECIOCHO</div>
+                <h1 class="name">Darlene</h1>
+                <div class="tagline">"A Night of Grace and Radiance"</div>
+                
+                <div id="timer">
+                    <div class="t-box"><span class="t-num" id="days">00</span><span class="t-lab">Days</span></div>
+                    <div class="t-box"><span class="t-num" id="hours">00</span><span class="t-lab">Hrs</span></div>
+                    <div class="t-box"><span class="t-num" id="mins">00</span><span class="t-lab">Mins</span></div>
+                    <div class="t-box"><span class="t-num" id="secs">00</span><span class="t-lab">Secs</span></div>
+                </div>
+
+                <div class="event-details">
+                    <strong style="color: var(--primary-pink);">APRIL 10, 2026 | 3:00 PM</strong><br>
+                    TREVI DREAM VILLA, TACLOBAN CITY
+                </div>
+
+                <a href="https://forms.gle/uGM14FnraHi1XrdB7" target="_blank" class="rsvp-btn">Confirm Attendance</a>
+
+                <div class="program-section">
+                    <div class="program-category">18 Roses</div>
+                    <div class="names-list">
+                        Clark Fabella<br>Ralph Angelo Basiano<br>Gilbert Evite<br>Elion John Acidre<br>
+                        Joshua Evite<br>Jerome Keith Evite<br>Jason Seth Evite<br>Sean John Evite
+                    </div>
+
+                    <div class="program-category">18 Candles</div>
+                    <div class="names-list">
+                        Caryl Mae Evite<br>Fresha Batula<br>Jane Kristal Duran<br>Hannah Daaco<br>
+                        Iris Joyce Orbasido<br>Catherine Zoe Dilao<br>Pauline Kate Tindugan<br>Keziah Tondo<br>
+                        Sharpaye Llamera<br>Faith Gabornes<br>Rosemarie Cadayong<br>Dareen Margate<br>
+                        Angelica Basiano<br>Yahel Chara Abiva<br>Leysa Evite<br>Lorena Pacure<br>
+                        Kieryhen Nina Pacure<br>Bernardita Pacure Evite
+                    </div>
+
+                    <div class="program-category">18 Treasures & Bills</div>
+                    <div class="names-list">
+                        Catalina Pacure<br>Maria Alodia Pacure<br>Faith Gabornes<br>Keziah Tondo<br>
+                        Hannah Daaco<br>Rosemarie Cadayong<br>Zyrah Feliciano<br>Amira Jane Estosane<br>
+                        Florenz Jamie Fabella<br>Clarissa Fabella Pacure<br>Leysa Evite<br>Ignacio Abiva Jr.<br>
+                        Mengz Estolano<br>Janet Picao<br>Jenna Picao<br>Wilma Rose Piad<br>
+                        Mary Angelie Evite<br>Yahel Chara Abiva
+                    </div>
+                </div>
+
+                <div class="signature">Code by RayChristian</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function reveal() {
+            document.getElementById('overlay').style.opacity = '0';
+            setTimeout(() => document.getElementById('overlay').style.display = 'none', 1000);
+            document.getElementById('bgMusic').play().catch(e => console.log("Audio prep"));
+        }
+
+        const targetDate = new Date("April 10, 2026 15:00:00").getTime();
+        setInterval(() => {
+            const now = new Date().getTime();
+            const diff = targetDate - now;
+            if (diff > 0) {
+                document.getElementById("days").innerText = Math.floor(diff / (1000 * 60 * 60 * 24)).toString().padStart(2, '0');
+                document.getElementById("hours").innerText = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60)).toString().padStart(2, '0');
+                document.getElementById("mins").innerText = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60)).toString().padStart(2, '0');
+                document.getElementById("secs").innerText = Math.floor((diff % (1000 * 60)) / 1000).toString().padStart(2, '0');
+            }
+        }, 1000);
+
+        let currentSlide = 0;
+        const slides = document.querySelectorAll('.slide');
+        function nextSlide() {
+            slides[currentSlide].classList.remove('active');
+            currentSlide = (currentSlide + 1) % slides.length;
+            slides[currentSlide].classList.add('active');
+        }
+        setInterval(nextSlide, 4000);
+
+        const canvas = document.getElementById("sparkleCanvas");
+        const ctx = canvas.getContext("2d");
+        function resize() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+        window.addEventListener('resize', resize); resize();
+        
+        let sparkles = [];
+        for(let i=0; i<120; i++) {
+            sparkles.push({
+                x: Math.random() * canvas.width,
+                y: Math.random() * canvas.height,
+                s: Math.random() * 2 + 0.5,
+                vx: Math.random() * 0.4 - 0.2,
+                vy: -(Math.random() * 0.5 + 0.2),
+                o: Math.random()
+            });
+        }
+
+        function draw() {
+            ctx.clearRect(0,0,canvas.width, canvas.height);
+            sparkles.forEach(s => {
+                ctx.globalAlpha = s.o;
+                ctx.fillStyle = "#ffffff";
+                ctx.beginPath();
+                ctx.arc(s.x, s.y, s.s, 0, Math.PI*2);
+                ctx.fill();
+                s.y += s.vy; s.x += s.vx; s.o -= 0.002;
+                if(s.o <= 0 || s.y < -10) {
+                    s.y = canvas.height + 10; s.x = Math.random() * canvas.width; s.o = Math.random();
+                }
+            });
+            requestAnimationFrame(draw);
+        }
+        draw();
+    </script>
+</body>
+</html>
